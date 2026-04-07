@@ -1,0 +1,260 @@
+/* Inline controls — iOS-style dark glass orbs (photo-edit affordance) */
+.rotaro-hotspot-wrap {
+  position: fixed;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.rotaro-hotspot-wrap.rotaro-hotspot-wrap--visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rotaro-hotspot-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+  background: rgba(22, 22, 24, 0.68);
+  backdrop-filter: blur(22px) saturate(118%);
+  -webkit-backdrop-filter: blur(22px) saturate(118%);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  transition:
+    background 0.18s ease,
+    transform 0.14s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.rotaro-hotspot-btn:hover {
+  background: rgba(34, 34, 38, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: scale(1.04);
+  box-shadow:
+    0 3px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.rotaro-hotspot-btn:active {
+  transform: scale(0.97);
+}
+
+.rotaro-hotspot-btn:focus {
+  outline: none;
+}
+
+.rotaro-hotspot-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(10, 10, 12, 0.95),
+    0 0 0 4px rgba(90, 160, 255, 0.75),
+    0 2px 14px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.rotaro-hotspot-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+  transform: none;
+  pointer-events: none;
+}
+
+.rotaro-hotspot-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rotaro-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+.rotaro-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 7, 10, 0.52);
+  backdrop-filter: blur(28px) saturate(115%);
+  -webkit-backdrop-filter: blur(28px) saturate(115%);
+}
+
+.rotaro-lightbox__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+}
+
+.rotaro-lightbox__viewport {
+  position: relative;
+  width: min(92vw, 1200px);
+  height: min(82vh, 860px);
+  flex-shrink: 0;
+  border-radius: 20px;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.rotaro-lightbox__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.rotaro-lightbox__stage .rotaro-lightbox__img {
+  pointer-events: auto;
+}
+
+/* Top overlay — rotate + close only; same dark pill look as inline controls */
+.rotaro-lightbox__chrome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: auto;
+  z-index: 2;
+  padding: 10px 10px 30px;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.32) 52%,
+    transparent 100%
+  );
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  pointer-events: none;
+  border-radius: 20px 20px 0 0;
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__toolbar {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Same orb treatment as inline (reference: dark glass circle, fine white glyph) */
+.rotaro-lightbox__chrome .rotaro-lightbox__btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+  background: rgba(22, 22, 24, 0.68);
+  backdrop-filter: blur(22px) saturate(118%);
+  -webkit-backdrop-filter: blur(22px) saturate(118%);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.14s ease,
+    box-shadow 0.18s ease;
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__btn:hover {
+  background: rgba(34, 34, 38, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transform: scale(1.04);
+  box-shadow:
+    0 3px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__btn:active {
+  transform: scale(0.97);
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__btn:focus {
+  outline: none;
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__btn:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(10, 10, 12, 0.95),
+    0 0 0 4px rgba(90, 160, 255, 0.75),
+    0 2px 14px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+  transform: none;
+  pointer-events: none;
+}
+
+.rotaro-lightbox__chrome .rotaro-lightbox__btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rotaro-lightbox__img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center center;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.28);
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rotaro</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <h1 class="popup__title">Rotaro</h1>
+      <label class="row">
+        <span class="row__label" id="global-label">Extension enabled</span>
+        <input type="checkbox" id="global-toggle" class="switch" role="switch" aria-labelledby="global-label" checked />
+      </label>
+      <div class="row row--site">
+        <div class="row__stack">
+          <span class="row__label" id="site-label">Enabled on this site</span>
+          <span class="row__host" id="site-host" aria-live="polite"></span>
+        </div>
+        <input type="checkbox" id="site-toggle" class="switch" role="switch" aria-labelledby="site-label" />
+      </div>
+      <p class="hint" id="site-hint" hidden></p>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

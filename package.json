@@ -1,0 +1,21 @@
+{
+  "name": "rotaro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension: floating viewer to rotate images on any website.",
+  "scripts": {
+    "icons": "bun scripts/gen-icons.mjs",
+    "dev": "vite",
+    "build": "bun run icons && vite build",
+    "check": "tsc --noEmit"
+  },
+  "keywords": ["chrome-extension", "image", "rotate"],
+  "license": "MIT",
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.4.0",
+    "@types/chrome": "^0.1.39",
+    "sharp": "^0.34.5",
+    "typescript": "^6.0.2",
+    "vite": "^6.4.2"
+  }
+}
