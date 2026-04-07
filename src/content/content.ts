@@ -115,6 +115,30 @@ let overlay: HTMLDivElement | null = null;
 let rotationDeg = 0;
 let escapeHandler: ((k: KeyboardEvent) => void) | null = null;
 
+const STAGE_PAD = 10;
+
+function layoutLightboxImage(preview: HTMLImageElement, stage: HTMLElement, deg: number): void {
+  preview.style.transform = '';
+  void preview.offsetWidth;
+
+  const innerW = stage.clientWidth - STAGE_PAD * 2;
+  const innerH = stage.clientHeight - STAGE_PAD * 2;
+  if (innerW <= 0 || innerH <= 0) return;
+
+  const w = preview.offsetWidth;
+  const h = preview.offsetHeight;
+  if (w === 0 || h === 0) return;
+
+  const rad = (deg * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const bboxW = w * cos + h * sin;
+  const bboxH = w * sin + h * cos;
+
+  const s = Math.min(1, innerW / bboxW, innerH / bboxH);
+  preview.style.transform = `scale(${s}) rotate(${deg}deg)`;
+}
+
 function closeLightbox(): void {
   if (escapeHandler) {
     document.removeEventListener('keydown', escapeHandler, true);
@@ -176,7 +200,7 @@ function openLightbox(source: HTMLImageElement): void {
   btnRotate.addEventListener('click', (ev) => {
     ev.stopPropagation();
     rotationDeg -= 90;
-    preview.style.transform = `rotate(${rotationDeg}deg)`;
+    layoutLightboxImage(preview, stage, rotationDeg);
   });
 
   btnClose.addEventListener('click', (ev) => {
@@ -204,6 +228,10 @@ function openLightbox(source: HTMLImageElement): void {
   root.append(backdrop, panel);
   document.documentElement.appendChild(root);
   overlay = root;
+
+  const runLayout = () => layoutLightboxImage(preview, stage, rotationDeg);
+  if (preview.complete) runLayout();
+  else preview.addEventListener('load', runLayout, { once: true });
 
   btnClose.focus();
 }
