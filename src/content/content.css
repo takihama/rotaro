@@ -1,4 +1,4 @@
-/* Inline controls — iOS-style dark glass orbs (photo-edit affordance) */
+/* Inline controls — flat circular chips (no shadows) */
 .rotaro-hotspot-wrap {
   position: fixed;
   z-index: 2147483646;
@@ -20,34 +20,22 @@
   height: 32px;
   padding: 0;
   margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: none;
   border-radius: 50%;
-  background: rgba(22, 22, 24, 0.68);
-  backdrop-filter: blur(22px) saturate(118%);
-  -webkit-backdrop-filter: blur(22px) saturate(118%);
-  box-shadow:
-    0 2px 14px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(42, 46, 54, 0.88);
+  box-shadow: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   flex-shrink: 0;
-  transition:
-    background 0.18s ease,
-    transform 0.14s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
 .rotaro-hotspot-btn:hover {
-  background: rgba(34, 34, 38, 0.78);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(52, 56, 64, 0.92);
   transform: scale(1.04);
-  box-shadow:
-    0 3px 18px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .rotaro-hotspot-btn:active {
@@ -59,11 +47,8 @@
 }
 
 .rotaro-hotspot-btn:focus-visible {
-  box-shadow:
-    0 0 0 2px rgba(10, 10, 12, 0.95),
-    0 0 0 4px rgba(90, 160, 255, 0.75),
-    0 2px 14px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  outline: 2px solid rgba(90, 160, 255, 0.95);
+  outline-offset: 2px;
 }
 
 .rotaro-hotspot-btn:disabled {
@@ -92,6 +77,7 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
+  direction: ltr;
   font-family:
     system-ui,
     -apple-system,
@@ -123,10 +109,8 @@
   height: min(82vh, 860px);
   flex-shrink: 0;
   border-radius: 20px;
-  box-shadow:
-    0 28px 90px rgba(0, 0, 0, 0.52),
-    0 0 0 1px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 
 .rotaro-lightbox__stage {
@@ -153,7 +137,7 @@
   top: 0;
   bottom: auto;
   z-index: 2;
-  padding: 10px 10px 30px;
+  padding: 4px 4px 28px 8px;
   background: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0.72) 0%,
@@ -169,52 +153,70 @@
 
 .rotaro-lightbox__chrome .rotaro-lightbox__toolbar {
   pointer-events: auto;
-  display: flex;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  margin-inline-start: auto !important;
+  position: relative !important;
+  float: none !important;
+  padding: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  margin-right: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  isolation: isolate;
 }
 
-/* Same orb treatment as inline (reference: dark glass circle, fine white glyph) */
+/* Flat circles — match inline hotspot (no shadows / glass) */
 .rotaro-lightbox__chrome .rotaro-lightbox__btn {
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-sizing: border-box !important;
+  position: relative !important;
+  float: none !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  z-index: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  flex: 0 0 32px !important;
+  align-self: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  border: none !important;
+  outline: none !important;
   border-radius: 50%;
-  background: rgba(22, 22, 24, 0.68);
-  backdrop-filter: blur(22px) saturate(118%);
-  -webkit-backdrop-filter: blur(22px) saturate(118%);
+  background: rgba(42, 46, 54, 0.88);
+  box-shadow: none !important;
   color: #fff;
   cursor: pointer;
-  display: flex;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  box-shadow:
-    0 2px 14px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.14s ease,
-    box-shadow 0.18s ease;
+  flex-shrink: 0 !important;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
 .rotaro-lightbox__chrome .rotaro-lightbox__btn:hover {
-  background: rgba(34, 34, 38, 0.78);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(52, 56, 64, 0.92);
   color: #fff;
-  transform: scale(1.04);
-  box-shadow:
-    0 3px 18px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transform: scale(1.04) !important;
 }
 
 .rotaro-lightbox__chrome .rotaro-lightbox__btn:active {
-  transform: scale(0.97);
+  transform: scale(0.97) !important;
 }
 
 .rotaro-lightbox__chrome .rotaro-lightbox__btn:focus {
@@ -222,11 +224,8 @@
 }
 
 .rotaro-lightbox__chrome .rotaro-lightbox__btn:focus-visible {
-  box-shadow:
-    0 0 0 2px rgba(10, 10, 12, 0.95),
-    0 0 0 4px rgba(90, 160, 255, 0.75),
-    0 2px 14px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  outline: 2px solid rgba(90, 160, 255, 0.95) !important;
+  outline-offset: 2px !important;
 }
 
 .rotaro-lightbox__chrome .rotaro-lightbox__btn:disabled {
@@ -237,8 +236,9 @@
 }
 
 .rotaro-lightbox__chrome .rotaro-lightbox__btn svg {
-  width: 16px;
-  height: 16px;
+  display: block;
+  width: 15px;
+  height: 15px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.5;
@@ -254,7 +254,5 @@
   object-fit: contain;
   transform-origin: center center;
   border-radius: 14px;
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }

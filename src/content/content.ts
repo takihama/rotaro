@@ -1,8 +1,12 @@
 const MIN_IMG = 48;
 const HOTSPOT_BTN = 32;
 const HOTSPOT_WRAP_W = HOTSPOT_BTN;
-const HOTSPOT_ZONE_W = HOTSPOT_WRAP_W + 16;
 const HOTSPOT_ZONE_H = 44;
+const HOTSPOT_EDGE_PAD = 4;
+const HOTSPOT_SHIFT_STEP = 4;
+const HOTSPOT_RECT_SAMPLE_STEP = 5;
+const HOTSPOT_ZONE_PAD_X = 12;
+const HOTSPOT_ZONE_PAD_Y = 10;
 
 const DEFAULTS = {
   globalEnabled: true,
@@ -58,32 +62,98 @@ function hideHotspot(): void {
   hotspotTarget = null;
 }
 
-function positionHotspot(img: HTMLImageElement): void {
-  const r = img.getBoundingClientRect();
-  const pad = 8;
-  hotspotWrap.style.left = `${Math.round(r.right - HOTSPOT_WRAP_W - pad)}px`;
-  hotspotWrap.style.top = `${Math.round(r.top + pad)}px`;
+function topElementAtPoint(clientX: number, clientY: number): Element | null {
+  const stack = document.elementsFromPoint(clientX, clientY);
+  for (const el of stack) {
+    if (!(el instanceof Element)) continue;
+    if (isRotaroUI(el)) continue;
+    return el;
+  }
+  return null;
 }
 
-function inHotspotZone(img: HTMLImageElement, clientX: number, clientY: number): boolean {
+function isPixelStackTopTargetImg(img: HTMLImageElement, clientX: number, clientY: number): boolean {
+  const hit = topElementAtPoint(clientX, clientY);
+  if (!hit) return false;
+  return hit instanceof HTMLImageElement && hit === img;
+}
+
+/** True only if hit-testing every sample in the fixed-size button rect shows the photo on top (no foreign controls on top). */
+function isHotspotRectClear(img: HTMLImageElement, left: number, top: number): boolean {
+  const x1 = left + HOTSPOT_WRAP_W;
+  const y1 = top + HOTSPOT_BTN;
+  const xs: number[] = [];
+  for (let x = left; x < x1; x += HOTSPOT_RECT_SAMPLE_STEP) xs.push(x + 0.5);
+  if (xs.length === 0 || xs[xs.length - 1] < x1 - 0.25) xs.push(x1 - 0.5);
+  const ys: number[] = [];
+  for (let y = top; y < y1; y += HOTSPOT_RECT_SAMPLE_STEP) ys.push(y + 0.5);
+  if (ys.length === 0 || ys[ys.length - 1] < y1 - 0.25) ys.push(y1 - 0.5);
+  for (const sx of xs) {
+    for (const sy of ys) {
+      if (!isPixelStackTopTargetImg(img, sx, sy)) return false;
+    }
+  }
+  return true;
+}
+
+function getHotspotPlacement(img: HTMLImageElement): { left: number; top: number } | null {
+  const r = img.getBoundingClientRect();
+  const maxOffset = Math.max(0, r.width - HOTSPOT_WRAP_W - HOTSPOT_EDGE_PAD * 2);
+  const topPx = r.top + HOTSPOT_EDGE_PAD;
+
+  for (let offset = 0; offset <= maxOffset; offset += HOTSPOT_SHIFT_STEP) {
+    const left = r.right - HOTSPOT_WRAP_W - HOTSPOT_EDGE_PAD - offset;
+    if (left < r.left + 2) break;
+    if (isHotspotRectClear(img, left, topPx)) {
+      return { left: Math.round(left), top: Math.round(topPx) };
+    }
+  }
+
+  return null;
+}
+
+function hotZoneContains(
+  placement: { left: number; top: number },
+  img: HTMLImageElement,
+  clientX: number,
+  clientY: number,
+): boolean {
   const r = img.getBoundingClientRect();
   if (r.width < MIN_IMG || r.height < MIN_IMG) return false;
+  const { left, top } = placement;
   return (
-    clientX >= r.right - HOTSPOT_ZONE_W &&
-    clientX <= r.right &&
+    clientX >= left - HOTSPOT_ZONE_PAD_X &&
+    clientX <= left + HOTSPOT_WRAP_W + HOTSPOT_ZONE_PAD_X &&
     clientY >= r.top &&
-    clientY <= r.top + HOTSPOT_ZONE_H
+    clientY <= Math.max(r.top + HOTSPOT_ZONE_H, top + HOTSPOT_BTN + HOTSPOT_ZONE_PAD_Y)
   );
 }
 
+function isRotaroUI(el: Element): boolean {
+  return el.closest('.rotaro-hotspot-wrap, .rotaro-lightbox') !== null;
+}
+
 function targetImg(ev: MouseEvent): HTMLImageElement | null {
-  const t = ev.target;
-  if (!(t instanceof Element)) return null;
-  const img = t.closest('img');
-  if (!(img instanceof HTMLImageElement)) return null;
-  const r = img.getBoundingClientRect();
-  if (r.width < MIN_IMG || r.height < MIN_IMG) return null;
-  return img;
+  const stack = document.elementsFromPoint(ev.clientX, ev.clientY);
+  if (stack.length > 0) {
+    for (const el of stack) {
+      if (!(el instanceof Element)) continue;
+      if (isRotaroUI(el)) return null;
+      if (el instanceof HTMLImageElement) {
+        const r = el.getBoundingClientRect();
+        if (r.width >= MIN_IMG && r.height >= MIN_IMG) return el;
+      }
+    }
+  }
+
+  for (const n of ev.composedPath()) {
+    if (!(n instanceof HTMLImageElement)) continue;
+    if (isRotaroUI(n)) continue;
+    const r = n.getBoundingClientRect();
+    if (r.width >= MIN_IMG && r.height >= MIN_IMG) return n;
+  }
+
+  return null;
 }
 
 function onMouseMove(ev: MouseEvent): void {
@@ -100,13 +170,20 @@ function onMouseMove(ev: MouseEvent): void {
     }
 
     const img = targetImg(e);
-    if (!img || !inHotspotZone(img, e.clientX, e.clientY)) {
+    if (!img) {
+      hideHotspot();
+      return;
+    }
+
+    const placement = getHotspotPlacement(img);
+    if (!placement || !hotZoneContains(placement, img, e.clientX, e.clientY)) {
       hideHotspot();
       return;
     }
 
     hotspotTarget = img;
-    positionHotspot(img);
+    hotspotWrap.style.left = `${placement.left}px`;
+    hotspotWrap.style.top = `${placement.top}px`;
     hotspotWrap.classList.add('rotaro-hotspot-wrap--visible');
   });
 }
@@ -158,6 +235,7 @@ function openLightbox(source: HTMLImageElement): void {
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', 'Rotaro image viewer');
+  root.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight BracketLeft BracketRight Escape');
 
   const backdrop = document.createElement('div');
   backdrop.className = 'rotaro-lightbox__backdrop';
@@ -197,10 +275,14 @@ function openLightbox(source: HTMLImageElement): void {
   if (source.referrerPolicy) preview.referrerPolicy = source.referrerPolicy;
   if (source.crossOrigin) preview.crossOrigin = source.crossOrigin;
 
+  function rotateBy(deltaDeg: number): void {
+    rotationDeg += deltaDeg;
+    layoutLightboxImage(preview, stage, rotationDeg);
+  }
+
   btnRotate.addEventListener('click', (ev) => {
     ev.stopPropagation();
-    rotationDeg -= 90;
-    layoutLightboxImage(preview, stage, rotationDeg);
+    rotateBy(-90);
   });
 
   btnClose.addEventListener('click', (ev) => {
@@ -216,6 +298,21 @@ function openLightbox(source: HTMLImageElement): void {
       k.preventDefault();
       k.stopPropagation();
       closeLightbox();
+      return;
+    }
+    const ccw = k.key === 'ArrowLeft' || k.code === 'BracketLeft';
+    const cw = k.key === 'ArrowRight' || k.code === 'BracketRight';
+
+    if (ccw) {
+      k.preventDefault();
+      k.stopPropagation();
+      rotateBy(-90);
+      return;
+    }
+    if (cw) {
+      k.preventDefault();
+      k.stopPropagation();
+      rotateBy(90);
     }
   };
   document.addEventListener('keydown', escapeHandler, true);

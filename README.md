@@ -1,6 +1,8 @@
 # Rotaro
 
-Chrome extension (MV3): when you move the pointer to the top-right corner of a large image, a control appears; clicking it opens a floating viewer where you can rotate the image 90° counterclockwise without changing the page layout.
+Chrome extension: when you move the pointer to the top-right corner of a large image, a control appears; clicking it opens a floating viewer where you can rotate the image without changing the page layout.
+
+**Viewer shortcuts** (only while the viewer is open): **←** or **[** = 90° counterclockwise, **→** or **]** = 90° clockwise, **Esc** = close.
 
 ## Popup
 
