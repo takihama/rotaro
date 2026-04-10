@@ -3,24 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rotaro</title>
+    <title>rotaro</title>
     <link rel="stylesheet" href="./popup.css" />
   </head>
   <body>
     <main class="popup">
-      <h1 class="popup__title">Rotaro</h1>
-      <label class="row">
-        <span class="row__label" id="global-label">Extension enabled</span>
-        <input type="checkbox" id="global-toggle" class="switch" role="switch" aria-labelledby="global-label" checked />
-      </label>
-      <div class="row row--site">
-        <div class="row__stack">
-          <span class="row__label" id="site-label">Enabled on this site</span>
-          <span class="row__host" id="site-host" aria-live="polite"></span>
+      <header class="popup__header">
+        <div class="popup__brand">
+          <img class="popup__logo" src="./logo-mark.svg" width="40" height="40" alt="" decoding="async" />
+          <h1 class="popup__title">rotaro</h1>
         </div>
-        <input type="checkbox" id="site-toggle" class="switch" role="switch" aria-labelledby="site-label" />
-      </div>
-      <p class="hint" id="site-hint" hidden></p>
+      </header>
+
+      <section class="options" aria-label="Extension settings">
+        <label class="option">
+          <div class="option__text">
+            <span class="option__label" id="global-label">Extension enabled</span>
+            <span class="option__hint">Applies on every site</span>
+          </div>
+          <input type="checkbox" id="global-toggle" class="switch" role="switch" aria-labelledby="global-label" checked />
+        </label>
+
+        <label class="option">
+          <div class="option__text">
+            <span class="option__label" id="site-label">Enabled on this site</span>
+            <span class="option__hint option__hint--mono" id="site-host" aria-live="polite"></span>
+          </div>
+          <input type="checkbox" id="site-toggle" class="switch" role="switch" aria-labelledby="site-label" />
+        </label>
+      </section>
+
+      <p class="banner-hint" id="site-hint" hidden></p>
+
+      <footer class="popup__footer">
+        <span class="popup__footer-text">
+          made with
+          <svg class="popup__footer-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+            />
+          </svg>
+          love by
+        </span>
+        <a
+          class="popup__footer-link"
+          href="https://github.com/takihama"
+          target="_blank"
+          rel="noopener noreferrer"
+          >takihama</a
+        >
+      </footer>
     </main>
     <script type="module" src="./popup.ts"></script>
   </body>

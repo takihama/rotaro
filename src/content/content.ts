@@ -234,7 +234,7 @@ function openLightbox(source: HTMLImageElement): void {
   root.className = 'rotaro-lightbox';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Rotaro image viewer');
+  root.setAttribute('aria-label', 'rotaro image viewer');
   root.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight BracketLeft BracketRight Escape');
 
   const backdrop = document.createElement('div');

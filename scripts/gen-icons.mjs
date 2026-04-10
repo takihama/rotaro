@@ -1,17 +1,18 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const svgPath = join(__dirname, '../src/popup/logo-mark.svg');
+const svgBuffer = readFileSync(svgPath);
 
 mkdirSync('public/icons', { recursive: true });
 
 for (const size of [16, 48, 128]) {
-  await sharp({
-    create: {
-      width: size,
-      height: size,
-      channels: 4,
-      background: { r: 214, g: 90, b: 31, alpha: 1 },
-    },
-  })
+  const density = size <= 16 ? 320 : 144;
+  await sharp(svgBuffer, { density })
+    .resize(size, size, { fit: 'fill' })
     .png()
     .toFile(`public/icons/icon-${size}.png`);
 }

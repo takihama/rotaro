@@ -1,68 +1,180 @@
+:root {
+  /* ON: misma familia que OFF — gris-azulado suave, acento cálido en switches */
+  --bg-page: #dbe0e7;
+  --bg-card: #eceef3;
+  --text: #333842;
+  --text-muted: #5a6170;
+  --text-faint: #7a8292;
+  --border: rgba(35, 40, 52, 0.09);
+  --accent: #c45422;
+  --accent-hover: #d65a1f;
+  --shadow-sm: 0 1px 2px rgba(35, 40, 52, 0.06);
+  --shadow-md: 0 3px 12px rgba(35, 40, 52, 0.08);
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  min-width: 280px;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  min-width: 300px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 13px;
-  color: #1a1a1a;
-  background: #fafafa;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg-page);
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease;
+}
+
+html.popup--global-off {
+  /* Un paso más apagado que ON, sin cambiar el “look” */
+  --bg-page: #cfd4dc;
+  --bg-card: #e2e5ec;
+  --text: #2e323c;
+  --text-muted: #545b68;
+  --text-faint: #6d7584;
+  --border: rgba(35, 40, 52, 0.11);
+  --accent: #6f7788;
+  --accent-hover: #7c8494;
+  --shadow-sm: 0 1px 2px rgba(35, 40, 52, 0.07);
+  --shadow-md: 0 2px 10px rgba(35, 40, 52, 0.07);
+}
+
+html.popup--global-off .popup__logo {
+  filter: saturate(0.5) brightness(0.94);
+}
+
+html.popup--global-off .banner-hint {
+  background: rgba(90, 97, 112, 0.08);
+  border-color: rgba(90, 97, 112, 0.14);
 }
 
 .popup {
-  padding: 14px 16px 16px;
+  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.popup__header {
+  padding: 2px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popup__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.popup__logo {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
 }
 
 .popup__title {
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 600;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
   letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+  text-transform: lowercase;
 }
 
-.row {
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #e8e8e8;
+  gap: 14px;
+  padding: 12px 14px;
+  margin: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    background-color 0.22s ease;
 }
 
-.row:last-of-type {
-  border-bottom: none;
+.option:hover {
+  border-color: color-mix(in srgb, var(--text) 12%, var(--border));
+  box-shadow: var(--shadow-md);
 }
 
-.row__stack {
+.option:active {
+  transform: scale(0.992);
+}
+
+.option:has(.switch:disabled) {
+  opacity: 0.82;
+  cursor: default;
+}
+
+.option:has(.switch:disabled):active {
+  transform: none;
+}
+
+.option__text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
+  flex: 1;
 }
 
-.row__label {
-  font-weight: 500;
+.option__label {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: -0.01em;
 }
 
-.row__host {
+.option__hint {
   font-size: 11px;
-  color: #666;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.option__hint--mono {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-faint);
   word-break: break-all;
 }
 
 .switch {
-  width: 40px;
-  height: 22px;
+  width: 44px;
+  height: 24px;
   margin: 0;
   flex-shrink: 0;
   appearance: none;
-  background: #ccc;
-  border-radius: 11px;
+  background: #c8ccd4;
+  border-radius: 12px;
   position: relative;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.2s ease;
 }
 
 .switch::after {
@@ -70,34 +182,101 @@ body {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.2, 0.64, 1),
+    box-shadow 0.2s ease;
+}
+
+.switch:hover:not(:disabled)::after {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .switch:checked {
-  background: #d65a1f;
+  background: var(--accent);
+}
+
+.switch:checked:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 .switch:checked::after {
-  transform: translateX(18px);
+  transform: translateX(20px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .switch:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.hint {
-  margin: 10px 0 0;
+.banner-hint {
+  margin: -4px 0 0;
+  padding: 10px 12px;
   font-size: 12px;
-  color: #666;
-  line-height: 1.4;
+  color: var(--text-muted);
+  line-height: 1.45;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--accent) 14%, var(--border));
+  border-radius: var(--radius);
 }
 
-.hint[hidden] {
+.banner-hint[hidden] {
   display: none !important;
+}
+
+.popup__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.popup__footer-text {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.popup__footer-heart {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin: 0 0.18em;
+  vertical-align: -0.12em;
+  color: var(--accent);
+}
+
+.popup__footer-link {
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.popup__footer-link:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.popup__footer-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }

@@ -44,55 +44,82 @@ function tabHostname(tab: chrome.tabs.Tab | undefined): { host: string | null; r
   }
 }
 
-const globalToggle = document.getElementById('global-toggle') as HTMLInputElement;
-const siteToggle = document.getElementById('site-toggle') as HTMLInputElement;
-const siteHostEl = document.getElementById('site-host') as HTMLSpanElement;
-const siteHint = document.getElementById('site-hint') as HTMLParagraphElement;
+const globalToggle = document.getElementById('global-toggle') as HTMLInputElement | null;
+const siteToggle = document.getElementById('site-toggle') as HTMLInputElement | null;
+const siteHostEl = document.getElementById('site-host') as HTMLSpanElement | null;
+const siteHint = document.getElementById('site-hint') as HTMLParagraphElement | null;
+
+function hasChromeExtensionApis(): boolean {
+  return (
+    typeof chrome !== 'undefined' &&
+    chrome.storage != null &&
+    chrome.storage.local != null &&
+    chrome.tabs != null &&
+    typeof chrome.tabs.query === 'function'
+  );
+}
 
 async function refresh(): Promise<void> {
-  const tab = await queryActiveTab();
-  const { host, reason } = tabHostname(tab);
-  const s = await storageGet();
+  if (!globalToggle || !siteToggle || !siteHostEl) return;
+  if (!hasChromeExtensionApis()) return;
 
-  globalToggle.checked = s.globalEnabled;
+  try {
+    const tab = await queryActiveTab();
+    const { host, reason } = tabHostname(tab);
+    const s = await storageGet();
 
-  if (host) {
-    siteHostEl.textContent = host;
-    siteHint.hidden = true;
-    siteToggle.disabled = !s.globalEnabled;
-    siteToggle.checked = s.globalEnabled && !s.disabledHosts.includes(host);
-  } else {
-    siteHostEl.textContent =
-      reason === 'internal' ? '(browser internal page)' : '(no site URL)';
-    siteHint.hidden = false;
-    siteHint.textContent =
-      'Per-site control only applies on normal web pages (http/https) with a hostname.';
-    siteToggle.disabled = true;
-    siteToggle.checked = false;
+    globalToggle.checked = s.globalEnabled;
+
+    document.documentElement.classList.toggle('popup--global-off', !s.globalEnabled);
+
+    if (host) {
+      siteHostEl.textContent = host;
+      if (siteHint) siteHint.hidden = true;
+      siteToggle.disabled = !s.globalEnabled;
+      siteToggle.checked = s.globalEnabled && !s.disabledHosts.includes(host);
+    } else {
+      siteHostEl.textContent =
+        reason === 'internal' ? '(browser internal page)' : '(no site URL)';
+      if (siteHint) siteHint.hidden = false;
+      siteToggle.disabled = true;
+      siteToggle.checked = false;
+    }
+  } catch {
+    /* popup: evita rechazos no capturados si chrome.* falla */
   }
 }
 
-globalToggle.addEventListener('change', async () => {
-  await storageSet({ globalEnabled: globalToggle.checked });
-  await refresh();
-});
-
-siteToggle.addEventListener('change', async () => {
-  const tab = await queryActiveTab();
-  const { host } = tabHostname(tab);
-  if (!host) return;
-
-  const s = await storageGet();
-  const set = new Set(s.disabledHosts);
-  if (siteToggle.checked) {
-    set.delete(host);
-  } else {
-    set.add(host);
+globalToggle?.addEventListener('change', async () => {
+  if (!globalToggle || !hasChromeExtensionApis()) return;
+  try {
+    await storageSet({ globalEnabled: globalToggle.checked });
+    await refresh();
+  } catch {
+    /* ignore */
   }
-  await storageSet({ disabledHosts: [...set] });
-  await refresh();
 });
 
-void refresh();
+siteToggle?.addEventListener('change', async () => {
+  if (!siteToggle || !hasChromeExtensionApis()) return;
+  try {
+    const tab = await queryActiveTab();
+    const { host } = tabHostname(tab);
+    if (!host) return;
+
+    const s = await storageGet();
+    const set = new Set(s.disabledHosts);
+    if (siteToggle.checked) {
+      set.delete(host);
+    } else {
+      set.add(host);
+    }
+    await storageSet({ disabledHosts: [...set] });
+    await refresh();
+  } catch {
+    /* ignore */
+  }
+});
+
+void refresh().catch(() => {});
 
 export {};
